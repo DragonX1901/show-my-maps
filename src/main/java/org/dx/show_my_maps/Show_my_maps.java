@@ -55,13 +55,28 @@ public class Show_my_maps implements ModInitializer {
             }
             //?} else {
             /*if (ServerPlayNetworking.canSend(handler, ShowMyMapsPresence.ID)) {
-                net.minecraft.network.FriendlyByteBuf buffer = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
-                buffer.writeBytes(new ShowMyMapsPresence(version()).bytes());
-                sender.sendPacket(ShowMyMapsPresence.ID, buffer);
+                announce(sender);
             }
             *///?}
         });
 
+        //? if <1.20.2 {
+        /*// no configuration phase yet: the client can register its channels after JOIN
+        net.fabricmc.fabric.api.networking.v1.S2CPlayChannelEvents.REGISTER.register((handler, sender, server, channels) -> {
+            if (channels.contains(ShowMyMapsPresence.ID)) {
+                announce(sender);
+            }
+        });
+        *///?}
+
         ContainerMapSync.register();
     }
+
+    //? if <1.20.5 {
+    /*private static void announce(net.fabricmc.fabric.api.networking.v1.PacketSender sender) {
+        net.minecraft.network.FriendlyByteBuf buffer = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+        buffer.writeBytes(new ShowMyMapsPresence(version()).bytes());
+        sender.sendPacket(ShowMyMapsPresence.ID, buffer);
+    }
+    *///?}
 }

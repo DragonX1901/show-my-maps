@@ -10,11 +10,11 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -46,15 +46,16 @@ public final class MapDataCache {
     private static final Path ROOT = FabricLoader.getInstance().getGameDir().resolve("show_my_maps_cache");
 
     private static final Set<MapId> dirty = new HashSet<>();
-    private static final Set<MapId> missing = new HashSet<>();
+    // the art-source thread writes to these two while the render thread reads them
+    private static final Set<MapId> missing = ConcurrentHashMap.newKeySet();
 
     // digests of art-source colours, compared when the server sends the real map
-    private static final Map<Integer, byte[]> unverified = new HashMap<>();
+    private static final Map<Integer, byte[]> unverified = new ConcurrentHashMap<>();
 
     // ids this address has used for two different pictures, e.g. proxy backends sharing one address
     private static final Set<Integer> contested = new HashSet<>();
 
-    private static String serverKey = "unknown";
+    private static volatile String serverKey = "unknown";
 
     private MapDataCache() {
     }

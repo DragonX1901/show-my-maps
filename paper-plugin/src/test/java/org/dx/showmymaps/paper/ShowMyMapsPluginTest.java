@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -13,9 +14,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import org.bukkit.event.player.PlayerRegisterChannelEvent;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.command.Command;
@@ -272,6 +278,27 @@ class ShowMyMapsPluginTest {
         when(player.getNearbyEntities(anyDouble(), anyDouble(), anyDouble())).thenReturn(List.of());
         when(player.getScheduler()).thenReturn(mock(EntityScheduler.class));
         return player;
+    }
+
+    @Test
+    void lateChannelRegistrationStillGetsTheAnnouncement() {
+        Player player = mock(Player.class);
+        when(player.isOnline()).thenReturn(true);
+        when(player.getListeningPluginChannels()).thenReturn(Set.of(ShowMyMapsPlugin.PRESENCE_CHANNEL));
+        EntityScheduler scheduler = mock(EntityScheduler.class);
+        doAnswer(call -> {
+            Consumer<ScheduledTask> task = call.getArgument(1);
+            task.accept(null);
+            return null;
+        }).when(scheduler).runDelayed(any(), any(), any(), anyLong());
+        when(player.getScheduler()).thenReturn(scheduler);
+
+        plugin.onChannelRegistered(new PlayerRegisterChannelEvent(player, "minecraft:brand"));
+        verify(player, never()).sendPluginMessage(any(), anyString(), any(byte[].class));
+
+        plugin.onChannelRegistered(new PlayerRegisterChannelEvent(player, ShowMyMapsPlugin.PRESENCE_CHANNEL));
+        verify(player).sendPluginMessage(plugin, ShowMyMapsPlugin.PRESENCE_CHANNEL,
+            plugin.getDescription().getVersion().getBytes(StandardCharsets.UTF_8));
     }
 
     private void open(Player player, Inventory top) {

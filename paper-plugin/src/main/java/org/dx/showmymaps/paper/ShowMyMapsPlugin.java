@@ -7,6 +7,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import org.bukkit.block.ShulkerBox;
 import org.bukkit.command.Command;
@@ -26,6 +28,7 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRegisterChannelEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.Inventory;
@@ -51,7 +54,8 @@ public class ShowMyMapsPlugin extends JavaPlugin implements Listener {
     public static final String PRESENCE_CHANNEL = "show_my_maps:presence";
 
     // map id -> when it was last sent; a map is 16 KB on the wire
-    private final Map<UUID, Map<Integer, Long>> sent = new HashMap<>();
+    // per-player sweeps run on different region threads under Folia
+    private final Map<UUID, Map<Integer, Long>> sent = new ConcurrentHashMap<>();
 
     private static final int MAX_NESTING = 4;
 
@@ -69,11 +73,11 @@ public class ShowMyMapsPlugin extends JavaPlugin implements Listener {
     private Set<String> disabledWorlds = Set.of();
 
     // counters behind /showmymaps
-    private int scheduled;
-    private int sweeps;
-    private int mapsSent;
-    private int unresolved;
-    private boolean fellBack;
+    private final AtomicInteger scheduled = new AtomicInteger();
+    private final AtomicInteger sweeps = new AtomicInteger();
+    private final AtomicInteger mapsSent = new AtomicInteger();
+    private final AtomicInteger unresolved = new AtomicInteger();
+    private volatile boolean fellBack;
 
     @Override
     public void onEnable() {
@@ -97,23 +101,26 @@ public class ShowMyMapsPlugin extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         // with nobody online every counter is zero, which is not a fault
         boolean anyone = !getServer().getOnlinePlayers().isEmpty();
+        int sweeps = this.sweeps.get();
+        int mapsSent = this.mapsSent.get();
+        int unresolved = this.unresolved.get();
 
         sender.sendMessage("SHOW MY MAPS " + version());
-        sender.sendMessage("  sweeps run:      " + this.sweeps
-            + (this.sweeps == 0
+        sender.sendMessage("  sweeps run:      " + sweeps
+            + (sweeps == 0
                 ? (anyone ? "   <- nothing is running; see the console for errors"
                           : "   (nobody online yet, so there is nothing to sweep)")
                 : ""));
-        sender.sendMessage("  maps sent:       " + this.mapsSent
-            + (this.sweeps > 0 && this.mapsSent == 0
+        sender.sendMessage("  maps sent:       " + mapsSent
+            + (sweeps > 0 && mapsSent == 0
                 ? "   <- looking, finding none: check showmymaps.see and disabled-worlds" : ""));
-        sender.sendMessage("  unresolvable:    " + this.unresolved
-            + (this.unresolved > 0
+        sender.sendMessage("  unresolvable:    " + unresolved
+            + (unresolved > 0
                 ? "   <- another plugin shows maps it has no data for; nothing can fix those" : ""));
-        sender.sendMessage("  players tracked: " + this.scheduled
+        sender.sendMessage("  players tracked: " + this.scheduled.get()
             + (this.fellBack ? " (on the main scheduler; per-player was refused)" : ""));
 
-        if (this.mapsSent > 0) {
+        if (mapsSent > 0) {
             sender.sendMessage("  Maps are being sent. Anything still blank is the client:"
                 + " install the Fabric mod and keep it on the same version.");
         }
@@ -182,7 +189,7 @@ public class ShowMyMapsPlugin extends JavaPlugin implements Listener {
         try {
             player.getScheduler().runAtFixedRate(this, task -> sweep(player), null,
                 scanIntervalTicks, scanIntervalTicks);
-            scheduled++;
+            scheduled.incrementAndGet();
             return;
         } catch (LinkageError | RuntimeException e) {
             if (!fellBack) {
@@ -194,7 +201,7 @@ public class ShowMyMapsPlugin extends JavaPlugin implements Listener {
 
         getServer().getScheduler().runTaskTimer(this, () -> sweep(player),
             scanIntervalTicks, scanIntervalTicks);
-        scheduled++;
+        scheduled.incrementAndGet();
     }
 
     private void soon(Player player, Runnable job, long delayTicks) {
@@ -212,8 +219,17 @@ public class ShowMyMapsPlugin extends JavaPlugin implements Listener {
         Player player = event.getPlayer();
         schedule(player);
 
-        // after the client has registered its channels
+        // fallback: clients usually register before this fires, see onChannelRegistered
         soon(player, () -> announce(player), 20L);
+    }
+
+    // a client can register its channels later than any fixed delay, e.g. behind a proxy
+    @EventHandler
+    public void onChannelRegistered(PlayerRegisterChannelEvent event) {
+        if (PRESENCE_CHANNEL.equals(event.getChannel())) {
+            Player player = event.getPlayer();
+            soon(player, () -> announce(player), 1L);
+        }
     }
 
     private void announce(Player player) {
@@ -271,7 +287,7 @@ public class ShowMyMapsPlugin extends JavaPlugin implements Listener {
             return;
         }
 
-        this.sweeps++;
+        this.sweeps.incrementAndGet();
 
         if (openContainers) {
             Inventory top = topInventory(player);
@@ -384,7 +400,7 @@ public class ShowMyMapsPlugin extends JavaPlugin implements Listener {
 
         if (view == null) {
             // a plugin drew this map straight to packets; nothing here can resolve it
-            this.unresolved++;
+            this.unresolved.incrementAndGet();
 
             if (debug) {
                 getLogger().warning("[debug] stack names a map id with no map data behind it");
@@ -407,7 +423,7 @@ public class ShowMyMapsPlugin extends JavaPlugin implements Listener {
 
         seen.put(view.getId(), now);
         player.sendMap(view);
-        this.mapsSent++;
+        this.mapsSent.incrementAndGet();
 
         if (debug) {
             getLogger().info("[debug] sent map " + view.getId() + " to " + player.getName());
