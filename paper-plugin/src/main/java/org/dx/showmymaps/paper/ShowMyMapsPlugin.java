@@ -99,6 +99,13 @@ public class ShowMyMapsPlugin extends JavaPlugin implements Listener {
      */
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
+            readConfig();
+            sender.sendMessage("SHOW MY MAPS " + version() + " reloaded");
+            sender.sendMessage("  scan interval changes take effect on the next restart");
+            return true;
+        }
+
         // with nobody online every counter is zero, which is not a fault
         boolean anyone = !getServer().getOnlinePlayers().isEmpty();
         int sweeps = this.sweeps.get();
