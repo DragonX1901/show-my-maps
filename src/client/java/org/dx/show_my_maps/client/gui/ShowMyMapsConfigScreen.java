@@ -80,17 +80,15 @@ public class ShowMyMapsConfigScreen extends Screen {
             .create(leftColumn, top + ROW_HEIGHT * 5, columnWidth, 20, Component.translatable("option.show_my_maps.external_art"),
                 (button, value) -> config.externalArt = value));
 
-//? if >=1.21 {
-        addRenderableWidget(CycleButton.onOffBuilder(config.connectedSlotPreview)
+//? if >=26 {
+/*        addRenderableWidget(CycleButton.onOffBuilder(config.connectedSlotPreview)
             .create(leftColumn, top + ROW_HEIGHT * 6, columnWidth, 20, Component.translatable("option.show_my_maps.connected_slot_preview"),
                 (button, value) -> config.connectedSlotPreview = value));
         addRenderableWidget(CycleButton.onOffBuilder(config.connectedSlotHighlight)
             .create(rightColumn, top + ROW_HEIGHT * 6, columnWidth, 20, Component.translatable("option.show_my_maps.connected_highlight"),
                 (button, value) -> config.connectedSlotHighlight = value));
-//?}
 
-//? if >=26 {
-/*        addRenderableWidget(CycleButton.onOffBuilder(config.mapArtEnabled)
+        addRenderableWidget(CycleButton.onOffBuilder(config.mapArtEnabled)
             .create(leftColumn, top + ROW_HEIGHT * 7, columnWidth, 20, Component.translatable("option.show_my_maps.map_art_enabled"),
                 (button, value) -> config.mapArtEnabled = value));
         addRenderableWidget(CycleButton.<MapArtOptimizerQuality>builder(

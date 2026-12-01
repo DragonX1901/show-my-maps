@@ -137,12 +137,11 @@ public abstract class ContainerMapPreviewMixin {
     }
 }
 *///?} else {
-//? if >=1.21 {
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
 
+// listed in the mixin config for every version, so it must exist even where it does nothing
 @Mixin(AbstractContainerScreen.class)
 public abstract class ContainerMapPreviewMixin {
 }
-//?}
 //?}
