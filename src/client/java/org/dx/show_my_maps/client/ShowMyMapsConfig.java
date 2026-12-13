@@ -10,7 +10,6 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.util.Mth;
 import org.dx.show_my_maps.Show_my_maps;
 import org.jetbrains.annotations.Nullable;
 
@@ -138,9 +137,9 @@ public class ShowMyMapsConfig {
     }
 
     private void clamp() {
-        this.tooltipSize = Mth.clamp(this.tooltipSize, MIN_SIZE, MAX_SIZE);
-        this.slotPreviewSize = Mth.clamp(this.slotPreviewSize, 8, 16);
-        this.mapArtMaxRenderDistance = Mth.clamp(this.mapArtMaxRenderDistance, MIN_MAP_ART_DISTANCE, MAX_MAP_ART_DISTANCE);
+        this.tooltipSize = Math.max(MIN_SIZE, Math.min(MAX_SIZE, this.tooltipSize));
+        this.slotPreviewSize = Math.max(8, Math.min(16, this.slotPreviewSize));
+        this.mapArtMaxRenderDistance = Math.max(MIN_MAP_ART_DISTANCE, Math.min(MAX_MAP_ART_DISTANCE, this.mapArtMaxRenderDistance));
 
         if (this.mapArtQuality == null) {
             // A hand-edited file can name a tier this build does not know.

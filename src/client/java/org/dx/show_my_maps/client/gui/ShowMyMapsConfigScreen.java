@@ -12,7 +12,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.dx.show_my_maps.client.MapArtOptimizerQuality;
 import org.dx.show_my_maps.client.MapArtOptimizerState;
 import org.dx.show_my_maps.client.MapArtSource;
@@ -145,7 +144,13 @@ public class ShowMyMapsConfigScreen extends Screen {
             .build());
     }
 
-    //? if >=26 {
+    //? if >=26.4 {
+    /*@Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        graphics.centeredText(this.font, this.title, this.width / 2, 16, -1);
+    }
+    *///?} elif >=26 {
     /*@Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
@@ -193,7 +198,7 @@ public class ShowMyMapsConfigScreen extends Screen {
         }
 
         private int currentValue() {
-            return Mth.clamp((int) Math.round(this.min + this.value * (this.max - this.min)), this.min, this.max);
+            return Math.max(this.min, Math.min(this.max, (int) Math.round(this.min + this.value * (this.max - this.min))));
         }
 
         @Override

@@ -8,7 +8,6 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.util.Mth;
 
 /** Server settings in {@code config/show_my_maps_server.json}; only matter where this mod runs server side. */
 public class ShowMyMapsServerConfig {
@@ -66,7 +65,7 @@ public class ShowMyMapsServerConfig {
     }
 
     private void clamp() {
-        this.carriedPaintInterval = Mth.clamp(this.carriedPaintInterval, 1, 200);
-        this.containerSyncInterval = Mth.clamp(this.containerSyncInterval, 1, 200);
+        this.carriedPaintInterval = Math.max(1, Math.min(200, this.carriedPaintInterval));
+        this.containerSyncInterval = Math.max(1, Math.min(200, this.containerSyncInterval));
     }
 }

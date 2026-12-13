@@ -52,6 +52,8 @@ jobs:
             game-versions: "26.2"
           - version: "26.3"
             game-versions: "26.3"
+          - version: "26.4"
+            game-versions: "26.4"
     steps:
       - uses: actions/checkout@v7
 
@@ -147,3 +149,4 @@ jobs:
             26.1.2
             26.2
             26.3
+            26.4

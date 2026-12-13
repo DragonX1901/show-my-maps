@@ -6,7 +6,13 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+//? if >=26.4 {
+/^import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+^///?} else {
 import net.minecraft.client.renderer.texture.DynamicTexture;
+//?}
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.MapColor;
@@ -22,7 +28,7 @@ public final class LowResMapTextures {
     private static final long REFRESH_INTERVAL_MS = 3000L;
 
     private static final Map<Integer, LowResMapTextures.Entry> CACHE = new LinkedHashMap<>(256, 0.75F, true);
-    private static Identifier blankId;
+    private static LowResMapTextures.MapTexture blank;
 
     private LowResMapTextures() {
     }
@@ -52,7 +58,7 @@ public final class LowResMapTextures {
 
             CACHE.put(key, entry);
             evictIfNeeded();
-            return entry.id;
+            return entry.texture.id;
         }
 
         if (entry.resolution != resolution) {
@@ -69,7 +75,7 @@ public final class LowResMapTextures {
             entry.lastRefresh = now;
         }
 
-        return entry.id;
+        return entry.texture.id;
     }
 
     private static LowResMapTextures.Entry createEntry(MapId mapId, MapItemSavedData data, int resolution, long now) {
@@ -77,21 +83,15 @@ public final class LowResMapTextures {
             NativeImage image = new NativeImage(resolution, resolution, false);
             Identifier id = Identifier.fromNamespaceAndPath("show_my_maps", "map_art/" + resolution + "/" + mapId.id());
             writePixels(image, data, resolution);
-            DynamicTexture texture = new DynamicTexture(() -> id.toString(), image);
-            Minecraft.getInstance().getTextureManager().register(id, texture);
-            return new LowResMapTextures.Entry(id, texture, resolution, data, now);
+            return new LowResMapTextures.Entry(new LowResMapTextures.MapTexture(id, image), resolution, data, now);
         } catch (RuntimeException e) {
             return null;
         }
     }
 
     private static void resample(LowResMapTextures.Entry entry, MapItemSavedData data) {
-        NativeImage image = entry.texture.getPixels();
-
-        if (image != null) {
-            writePixels(image, data, entry.resolution);
-            entry.texture.upload();
-        }
+        writePixels(entry.texture.image, data, entry.resolution);
+        entry.texture.upload();
     }
 
     private static void writePixels(NativeImage image, MapItemSavedData data, int resolution) {
@@ -137,15 +137,13 @@ public final class LowResMapTextures {
     }
 
     public static Identifier blankTexture() {
-        if (blankId == null) {
-            Identifier id = Identifier.fromNamespaceAndPath("show_my_maps", "map_art/blank");
+        if (blank == null) {
             NativeImage image = new NativeImage(1, 1, false);
             image.setPixel(0, 0, BLANK_COLOUR);
-            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> id.toString(), image));
-            blankId = id;
+            blank = new LowResMapTextures.MapTexture(Identifier.fromNamespaceAndPath("show_my_maps", "map_art/blank"), image);
         }
 
-        return blankId;
+        return blank.id;
     }
 
     private static void evictIfNeeded() {
@@ -161,7 +159,7 @@ public final class LowResMapTextures {
     }
 
     private static void release(LowResMapTextures.Entry entry) {
-        Minecraft.getInstance().getTextureManager().release(entry.id);
+        entry.texture.release(Minecraft.getInstance().getTextureManager());
     }
 
     public static void invalidateAll() {
@@ -185,27 +183,65 @@ public final class LowResMapTextures {
             }
 
             for (LowResMapTextures.Entry entry : CACHE.values()) {
-                textures.release(entry.id);
+                entry.texture.release(textures);
             }
 
-            if (blankId != null) {
-                textures.release(blankId);
-                blankId = null;
+            if (blank != null) {
+                blank.release(textures);
+                blank = null;
             }
 
             CACHE.clear();
         });
     }
 
-    private static final class Entry {
+    // 26.4 dropped DynamicTexture; textures are GPU resources behind a provider,
+    // and the provider does not free them on release, so we do.
+    private static final class MapTexture {
         private final Identifier id;
+        private final NativeImage image;
+        //? if >=26.4 {
+        /^private final TextureResources resources;
+        ^///?} else {
         private final DynamicTexture texture;
+        //?}
+
+        private MapTexture(Identifier id, NativeImage image) {
+            this.id = id;
+            this.image = image;
+            //? if >=26.4 {
+            /^this.resources = TextureResources.from2dImage(id::toString, image);
+            Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(this.resources));
+            ^///?} else {
+            this.texture = new DynamicTexture(id::toString, image);
+            Minecraft.getInstance().getTextureManager().register(id, this.texture);
+            //?}
+        }
+
+        private void upload() {
+            //? if >=26.4 {
+            /^this.image.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), this.resources.texture());
+            ^///?} else {
+            this.texture.upload();
+            //?}
+        }
+
+        private void release(TextureManager textures) {
+            textures.release(this.id);
+            //? if >=26.4 {
+            /^this.resources.close();
+            this.image.close();
+            ^///?}
+        }
+    }
+
+    private static final class Entry {
+        private final LowResMapTextures.MapTexture texture;
         private final int resolution;
         private MapItemSavedData source;
         private long lastRefresh;
 
-        private Entry(Identifier id, DynamicTexture texture, int resolution, MapItemSavedData source, long lastRefresh) {
-            this.id = id;
+        private Entry(LowResMapTextures.MapTexture texture, int resolution, MapItemSavedData source, long lastRefresh) {
             this.texture = texture;
             this.resolution = resolution;
             this.source = source;

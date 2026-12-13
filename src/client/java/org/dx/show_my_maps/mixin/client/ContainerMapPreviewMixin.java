@@ -1,6 +1,94 @@
 package org.dx.show_my_maps.mixin.client;
 
-//? if >=26 {
+//? if >=26.4 {
+/*import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Items;
+import org.dx.show_my_maps.client.JoinedMapTiles;
+import org.dx.show_my_maps.client.ShowMyMapsConfig;
+import org.dx.show_my_maps.client.SlotAreas;
+import org.dx.show_my_maps.client.TileLayout;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// Lays out joined maps for the screen; SlotWidgetMapPreviewMixin draws them.
+@Mixin(AbstractContainerScreen.class)
+public abstract class ContainerMapPreviewMixin {
+    @Shadow
+    @Final
+    protected AbstractContainerMenu menu;
+    @Shadow
+    @Final
+    protected Set<SlotWidget> quickCraftSlots;
+
+    @Unique
+    private List<TileLayout.Cell> show_my_maps$lastCells = List.of();
+    @Unique
+    private Map<Integer, TileLayout.Tile> show_my_maps$tiles = Map.of();
+
+    @Shadow
+    private boolean isQuickCrafting() {
+        throw new AssertionError();
+    }
+
+    @Inject(method = "extractContents", at = @At("HEAD"))
+    private void show_my_maps$joinAdjacentMaps(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        ShowMyMapsConfig config = ShowMyMapsConfig.get();
+
+        // the creative picker wraps its slots and renders joined maps invisibly
+        if (this.getClass().getName().contains("CreativeModeInventoryScreen")
+            || !config.slotPreview || !config.connectedSlotPreview) {
+            this.show_my_maps$lastCells = List.of();
+            this.show_my_maps$tiles = Map.of();
+            return;
+        }
+
+        List<TileLayout.Cell> cells = new ArrayList<>();
+        SlotWidget dragged = this.isQuickCrafting() && this.quickCraftSlots.size() == 1
+            ? this.quickCraftSlots.iterator().next()
+            : null;
+
+        for (Slot slot : this.menu.slots) {
+            if (!slot.isActive() || slot.isFake()) {
+                continue;
+            }
+
+            Object area = SlotAreas.area(this.menu, slot);
+
+            if (area == null) {
+                continue;
+            }
+
+            boolean hidden = dragged != null && dragged.slot() == slot;
+            cells.add(new TileLayout.Cell(slot.index, slot.x, slot.y, area, !hidden && slot.getItem().is(Items.FILLED_MAP)));
+        }
+
+        if (!cells.equals(this.show_my_maps$lastCells)) {
+            this.show_my_maps$lastCells = cells;
+            this.show_my_maps$tiles = TileLayout.compute(cells);
+        }
+
+        JoinedMapTiles.publish(this.show_my_maps$tiles);
+    }
+
+    @Inject(method = "extractContents", at = @At("RETURN"))
+    private void show_my_maps$forgetTiles(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        JoinedMapTiles.clear();
+    }
+}
+*///?} elif >=26 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;

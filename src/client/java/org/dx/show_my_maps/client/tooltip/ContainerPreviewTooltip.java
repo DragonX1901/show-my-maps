@@ -9,7 +9,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 //?}
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-//? if >=1.21.6 {
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} elif >=1.21.6 {
 import net.minecraft.client.renderer.RenderPipelines;
 //?} elif >=1.21.2 {
 /*import net.minecraft.client.renderer.RenderType;
@@ -92,7 +94,11 @@ public class ContainerPreviewTooltip implements ClientTooltipComponent {
         for (int index = 0; index < this.items.size(); index++) {
             int slotX = x + index % COLUMNS * SLOT;
             int slotY = y + index / COLUMNS * SLOT;
+            //? if >=26.4 {
+            /^graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_SPRITE, slotX, slotY, SLOT, SLOT);
+            ^///?} else {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, slotX, slotY, SLOT, SLOT);
+            //?}
 
             ItemStack stack = this.items.get(index);
 

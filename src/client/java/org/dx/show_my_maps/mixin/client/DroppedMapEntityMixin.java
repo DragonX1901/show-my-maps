@@ -92,7 +92,11 @@ public class DroppedMapEntityMixin {
         poseStack.translate(-64.0F, -64.0F, 0.0F);
 
         // two passes, one per face, since back faces are culled
+        //? if >=26.4 {
+        /*Minecraft.getInstance().getMapRenderer().submit(show_my_maps$renderState, poseStack, collector, false, state.lightCoords);
+        *///?} else {
         Minecraft.getInstance().getMapRenderer().render(show_my_maps$renderState, poseStack, collector, false, state.lightCoords);
+        //?}
         poseStack.translate(64.0F, 64.0F, 0.0F);
         //? if >=26.3 {
         /*poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
@@ -100,7 +104,11 @@ public class DroppedMapEntityMixin {
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         //?}
         poseStack.translate(-64.0F, -64.0F, 0.0F);
+        //? if >=26.4 {
+        /*Minecraft.getInstance().getMapRenderer().submit(show_my_maps$renderState, poseStack, collector, false, state.lightCoords);
+        *///?} else {
         Minecraft.getInstance().getMapRenderer().render(show_my_maps$renderState, poseStack, collector, false, state.lightCoords);
+        //?}
         poseStack.popPose();
 
         ci.cancel();

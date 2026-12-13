@@ -13,7 +13,8 @@
     "MapDataReceivedMixin",
     "MapRendererMixin",
     "MapTextureManagerMixin",
-    "SlotMapIconMixin"
+    "SlotMapIconMixin",
+    "SlotWidgetMapPreviewMixin"
   ],
   "injectors": {
     "defaultRequire": 1
