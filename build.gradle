@@ -73,10 +73,13 @@ repositories {
         filter { includeGroup "maven.modrinth" }
     }
 
-    // Maven Central rate-limits GitHub runners (HTTP 429); Google's mirror is the fallback.
-    maven {
-        name = "CentralMirror"
-        url = "https://maven-central.storage-download.googleapis.com/maven2/"
+}
+
+// Maven Central throttles GitHub runners (429s, then missing parent POMs), so every
+// Central repository, including the one Loom adds, reads from Google's mirror instead.
+repositories.withType(MavenArtifactRepository).configureEach { repo ->
+    if (repo.url.toString().startsWith("https://repo.maven.apache.org/")) {
+        repo.url = "https://maven-central.storage-download.googleapis.com/maven2/"
     }
 }
 
