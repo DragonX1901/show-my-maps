@@ -15,6 +15,10 @@ on:
           - release
           - beta
           - alpha
+      only:
+        description: Publish just this Fabric target (e.g. 26.4) and skip the rest; empty publishes everything
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -56,19 +60,24 @@ jobs:
             game-versions: "26.4"
     steps:
       - uses: actions/checkout@v7
+        if: inputs.only == '' || inputs.only == matrix.version
 
       # 26.x needs a Java 25 Gradle daemon, because its Loom alpha is built for it.
       - uses: actions/setup-java@v5
+        if: inputs.only == '' || inputs.only == matrix.version
         with:
           distribution: temurin
           java-version: 25
 
       - uses: gradle/actions/setup-gradle@v6
+        if: inputs.only == '' || inputs.only == matrix.version
 
       - name: Build ${{ matrix.version }}
+        if: inputs.only == '' || inputs.only == matrix.version
         run: ./gradlew ":${{ matrix.version }}:build" --stacktrace
 
       - name: Read version
+        if: inputs.only == '' || inputs.only == matrix.version
         id: version
         run: |
           version="${{ inputs.version }}"
@@ -76,6 +85,7 @@ jobs:
           echo "number=$version" >> "$GITHUB_OUTPUT"
 
       - name: Publish to Modrinth and GitHub
+        if: inputs.only == '' || inputs.only == matrix.version
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           modrinth-id: ANHah0JE
@@ -94,6 +104,7 @@ jobs:
   # The server half is one jar for the whole supported range, and it used to be
   # uploaded by hand, which meant it silently fell a release behind.
   paper:
+    if: inputs.only == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

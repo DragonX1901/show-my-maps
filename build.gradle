@@ -73,6 +73,11 @@ repositories {
         filter { includeGroup "maven.modrinth" }
     }
 
+    // Maven Central rate-limits GitHub runners (HTTP 429); Google's mirror is the fallback.
+    maven {
+        name = "CentralMirror"
+        url = "https://maven-central.storage-download.googleapis.com/maven2/"
+    }
 }
 
 def modApi = unobfuscated ? "implementation" : "modImplementation"
