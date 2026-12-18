@@ -101,7 +101,7 @@ held, and maps in an open container get sent.
 Download the **Paper** file from the [Modrinth versions tab](https://modrinth.com/mod/show-my-maps/versions)
 and drop it in `plugins/` instead — it sends map colours for maps in whatever inventory a player
 has open, chests and auction pages included, plus shulker box contents and maps lying nearby. One
-jar covers 1.20.1 through 26.4, on Java 17 and up. Keep the Fabric mod on your client.
+jar covers 1.20.1 through 26.4.1, on Java 17 and up. Keep the Fabric mod on your client.
 
 It also covers the places maps hide that are not inventories at all: item frames and glow frames
 (`nearby-displays`), armour stands and display entities, and a villager or wandering trader's
@@ -165,7 +165,7 @@ the limits above.
 | 26.1.2 | 26.1 – 26.1.2 |
 | 26.2 | 26.2 |
 | 26.3 | 26.3 |
-| 26.4 | 26.4 |
+| 26.4.1 | 26.4, 26.4.1 |
 
 The Paper plugin needs neither and goes on the server on its own.
 

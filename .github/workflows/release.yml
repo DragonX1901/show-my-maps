@@ -16,7 +16,7 @@ on:
           - beta
           - alpha
       only:
-        description: Publish just this Fabric target (e.g. 26.4) and skip the rest; empty publishes everything
+        description: Publish just this Fabric target (e.g. 26.4.1) and skip the rest; empty publishes everything
         required: false
         default: ""
 
@@ -56,8 +56,8 @@ jobs:
             game-versions: "26.2"
           - version: "26.3"
             game-versions: "26.3"
-          - version: "26.4"
-            game-versions: "26.4"
+          - version: "26.4.1"
+            game-versions: "26.4\n26.4.1"
     steps:
       - uses: actions/checkout@v7
         if: inputs.only == '' || inputs.only == matrix.version
@@ -161,3 +161,4 @@ jobs:
             26.2
             26.3
             26.4
+            26.4.1
