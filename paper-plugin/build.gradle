@@ -6,7 +6,8 @@ group = 'org.dx'
 version = '1.4.1'
 
 repositories {
-    mavenCentral()
+    // Maven Central throttles GitHub runners with 429s; Google's mirror serves the same files
+    maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
 }
 
