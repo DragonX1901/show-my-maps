@@ -17,9 +17,9 @@
   "option.show_my_maps.art_source_hint": "https://example.com/maps",
   "option.show_my_maps.art_source_offline": "請先加入伺服器",
   "chat.show_my_maps.art_source_wrong": "Show My Maps：此伺服器的圖像來源多次傳送錯誤的圖片，已將其關閉並丟棄收到的內容。",
-  "chat.show_my_maps.harvest": "Show My Maps：已補齊 %s 張缺少的地圖預覽 —— 重新開啟選單即可看到",
-  "chat.show_my_maps.server_outdated": "此伺服器執行的是 SHOW MY MAPS %s。此版本需要 %s 或更新版本，請聯絡伺服器管理員更新。",
-  "chat.show_my_maps.server_missing": "此伺服器未安裝 SHOW MY MAPS，或版本早於 1.0.3 而無法告知，因此只會傳送你攜帶的地圖以及你走近的展示框中的地圖。箱子裡、界伏盒裡和地上的地圖會一直是空白，直到你以這兩種方式之一見過它們。",
+  "chat.show_my_maps.harvest": "Show My Maps：%s 張缺少的地圖預覽已送達，現已顯示。",
+  "chat.show_my_maps.server_outdated": "Show My Maps：此伺服器使用 %s，請服主更新到 %s 或更新版本。",
+  "chat.show_my_maps.server_missing": "Show My Maps：此伺服器沒有安裝伺服器端，箱子和商店裡的地圖可能顯示為空白。",
   "option.show_my_maps.connected_slot_preview": "Join adjacent maps",
   "option.show_my_maps.connected_highlight": "Hover box on joined maps"
 }

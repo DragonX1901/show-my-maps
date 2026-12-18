@@ -2,6 +2,8 @@ package org.dx.show_my_maps.client;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -23,7 +25,12 @@ public class ShowMyMapsConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("show_my_maps.json");
 
+    // 2: the preview-arrived notice went off by default, since previews now fill in on their own
+    private static final int CONFIG_VERSION = 2;
+
     private static ShowMyMapsConfig instance;
+
+    public int configVersion = CONFIG_VERSION;
 
     public boolean tooltipEnabled = true;
     // GUI pixels; a map is 128
@@ -41,7 +48,7 @@ public class ShowMyMapsConfig {
     // only maps this server sent this session; avoids wrong art on proxies that reuse ids
     public boolean strictPreviews = false;
     public boolean serverNotice = true;
-    public boolean harvestNotice = true;
+    public boolean harvestNotice = false;
     public boolean harvestDebug = false;
     /**
      * Map Art Lite: rebuild framed map art at a lower resolution to save video memory.
@@ -81,10 +88,17 @@ public class ShowMyMapsConfig {
     private static ShowMyMapsConfig load() {
         if (Files.exists(PATH)) {
             try (Reader reader = Files.newBufferedReader(PATH)) {
-                ShowMyMapsConfig loaded = GSON.fromJson(reader, ShowMyMapsConfig.class);
+                JsonElement json = JsonParser.parseReader(reader);
+                ShowMyMapsConfig loaded = GSON.fromJson(json, ShowMyMapsConfig.class);
 
                 if (loaded != null) {
                     loaded.clamp();
+                    // a missing key means a file from before versioning, whatever the field default says
+                    if (!json.getAsJsonObject().has("configVersion") || loaded.configVersion < CONFIG_VERSION) {
+                        loaded.harvestNotice = false;
+                        loaded.configVersion = CONFIG_VERSION;
+                        loaded.save();
+                    }
                     return loaded;
                 }
             } catch (IOException | RuntimeException e) {

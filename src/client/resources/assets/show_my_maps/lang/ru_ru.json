@@ -17,9 +17,9 @@
   "option.show_my_maps.art_source_hint": "https://example.com/maps",
   "option.show_my_maps.art_source_offline": "Зайдите на сервер",
   "chat.show_my_maps.art_source_wrong": "Show My Maps: источник изображений для этого сервера раз за разом присылал не те картинки, поэтому он отключён, а присланное удалено.",
-  "chat.show_my_maps.harvest": "Show My Maps: восполнено %s недостающих превью карт — откройте меню заново, чтобы их увидеть",
-  "chat.show_my_maps.server_outdated": "На этом сервере работает SHOW MY MAPS %s. Этой версии нужна %s или новее, так что попросите администратора обновить её.",
-  "chat.show_my_maps.server_missing": "SHOW MY MAPS не установлен на этом сервере или старше 1.0.3 и не может об этом сообщить, поэтому присылаются только карты у вас в руках и карты в рамках, мимо которых вы проходите. Карты в сундуках, в шалкерах и на земле останутся пустыми, пока вы не увидите их одним из этих двух способов.",
+  "chat.show_my_maps.harvest": "Show My Maps: получено %s недостающих превью карт, они уже показаны.",
+  "chat.show_my_maps.server_outdated": "Show My Maps: на сервере версия %s; попросите владельца обновить до %s или новее.",
+  "chat.show_my_maps.server_missing": "Show My Maps: на сервере нет серверной части, карты в сундуках и магазинах могут остаться пустыми.",
   "option.show_my_maps.connected_slot_preview": "Join adjacent maps",
   "option.show_my_maps.connected_highlight": "Hover box on joined maps"
 }

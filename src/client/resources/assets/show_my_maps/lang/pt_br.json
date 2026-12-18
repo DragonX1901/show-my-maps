@@ -17,9 +17,9 @@
   "option.show_my_maps.art_source_hint": "https://example.com/maps",
   "option.show_my_maps.art_source_offline": "Entre em um servidor",
   "chat.show_my_maps.art_source_wrong": "Show My Maps: a fonte de arte deste servidor continuou enviando imagens erradas, então foi desativada e o que ela enviou foi descartado.",
-  "chat.show_my_maps.harvest": "Show My Maps: %s prévias de mapas que faltavam foram preenchidas — reabra o menu para vê-las",
-  "chat.show_my_maps.server_outdated": "Este servidor executa SHOW MY MAPS %s. Esta versão espera %s ou mais recente, então peça a quem o administra para atualizar.",
-  "chat.show_my_maps.server_missing": "SHOW MY MAPS não está instalado neste servidor, ou é anterior à 1.0.3 e não consegue avisar, então ele só envia os mapas que você carrega e os mapas em molduras por onde você passa. Mapas em baús, em caixas de shulker e no chão continuam em branco até você tê-los visto de uma dessas duas formas.",
+  "chat.show_my_maps.harvest": "Show My Maps: %s prévias de mapas que faltavam chegaram e já aparecem.",
+  "chat.show_my_maps.server_outdated": "Show My Maps: este servidor usa %s; peça ao dono para atualizar para %s ou mais recente.",
+  "chat.show_my_maps.server_missing": "Show My Maps: este servidor não tem a parte de servidor, então mapas em baús e lojas podem ficar em branco.",
   "option.show_my_maps.connected_slot_preview": "Join adjacent maps",
   "option.show_my_maps.connected_highlight": "Hover box on joined maps"
 }

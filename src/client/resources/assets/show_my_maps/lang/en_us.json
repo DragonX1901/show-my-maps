@@ -30,7 +30,7 @@
   "option.show_my_maps.art_source_hint": "https://example.com/maps",
   "option.show_my_maps.art_source_offline": "Join a server to set this",
   "chat.show_my_maps.art_source_wrong": "Show My Maps: this server's art source sent wrong pictures, so it is off and what it sent is discarded.",
-  "chat.show_my_maps.harvest": "Show My Maps: %s missing map previews arrived. Reopen the menu to see them.",
-  "chat.show_my_maps.server_outdated": "This server runs SHOW MY MAPS %s. This version expects %s or newer, so ask the server owner to update it.",
-  "chat.show_my_maps.server_missing": "This server doesn't run SHOW MY MAPS (or runs a version older than 1.0.3), so only maps you carry or pass in item frames will preview. Maps in chests, shulker boxes and on the ground stay blank until you've seen them one of those ways."
+  "chat.show_my_maps.harvest": "Show My Maps: %s missing map previews arrived and now show in your menu.",
+  "chat.show_my_maps.server_outdated": "Show My Maps: this server runs %s; ask the owner to update to %s or newer.",
+  "chat.show_my_maps.server_missing": "Show My Maps: this server doesn't run the server half, so maps in chests and shops may stay blank."
 }

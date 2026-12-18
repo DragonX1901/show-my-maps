@@ -24,6 +24,8 @@ public final class MapHarvest {
     private static int quiet;
     private static int receivedThisSession;
     private static int debugSummary;
+    // one chat line per server; later arrivals show up in the menu anyway
+    private static boolean announced;
 
     private MapHarvest() {
     }
@@ -34,6 +36,7 @@ public final class MapHarvest {
         quiet = 0;
         receivedThisSession = 0;
         debugSummary = 0;
+        announced = false;
     }
 
     public static void want(MapId mapId) {
@@ -82,9 +85,11 @@ public final class MapHarvest {
         pending = 0;
         quiet = 0;
 
-        if (!ShowMyMapsConfig.get().harvestNotice || minecraft.player == null) {
+        if (announced || !ShowMyMapsConfig.get().harvestNotice || minecraft.player == null) {
             return;
         }
+
+        announced = true;
 
         Component line = Component.translatable("chat.show_my_maps.harvest", count).withStyle(ChatFormatting.GRAY);
         //? if >=26 {
