@@ -96,7 +96,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
@@ -200,12 +199,7 @@ public abstract class ContainerMapPreviewMixin {
         }
 
         MapId mapId = stack.get(DataComponents.MAP_ID);
-        MapItemSavedData data = mapId == null ? null : (Minecraft.getInstance().level != null
-            ? Minecraft.getInstance().level.getMapData(mapId)
-            : MapDataAccess.find(mapId));
-        if (data == null) {
-            data = MapDataAccess.find(mapId);
-        }
+        MapItemSavedData data = mapId == null ? null : MapDataAccess.find(mapId);
 
         if (data == null) {
             original.call(graphics, stack, x, y, seed);

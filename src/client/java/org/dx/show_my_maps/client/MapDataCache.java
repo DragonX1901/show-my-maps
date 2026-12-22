@@ -11,6 +11,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -39,6 +40,9 @@ public final class MapDataCache {
     // 2 added the trust byte. Version 1 files predate art sources, so they count as server-sent.
     private static final int FORMAT = 2;
     private static final int FORMAT_V1 = 1;
+
+    // lists without this line also hold ids blamed for a change of dimension, so they start over
+    private static final String CONTESTED_HEADER = "# 2";
 
     public static final byte FROM_SERVER = 0;
     public static final byte FROM_SOURCE = 1;
@@ -98,10 +102,16 @@ public final class MapDataCache {
         }
 
         try {
-            for (String line : Files.readAllLines(file)) {
+            List<String> lines = Files.readAllLines(file);
+
+            if (!lines.contains(CONTESTED_HEADER)) {
+                return;
+            }
+
+            for (String line : lines) {
                 String trimmed = line.trim();
 
-                if (!trimmed.isEmpty()) {
+                if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
                     contested.add(Integer.valueOf(trimmed));
                 }
             }
@@ -115,7 +125,7 @@ public final class MapDataCache {
 
         try {
             Files.createDirectories(file.getParent());
-            Files.write(file, contested.stream().map(String::valueOf).toList());
+            Files.write(file, Stream.concat(Stream.of(CONTESTED_HEADER), contested.stream().map(String::valueOf)).toList());
         } catch (IOException e) {
             Show_my_maps.LOGGER.warn("Could not write {}", file, e);
         }
@@ -152,7 +162,7 @@ public final class MapDataCache {
         for (MapId mapId : Set.copyOf(dirty)) {
             MapItemSavedData data = MapDataAccess.loaded(level, mapId);
 
-            if (data != null) {
+            if (data != null && MapDataAccess.hasArt(data.colors)) {
                 verify(mapId, data);
                 contest(mapId, data);
                 write(mapId, data, FROM_SERVER);
@@ -164,7 +174,8 @@ public final class MapDataCache {
 
     /**
      * Stops answering for an id once the server sends a map that cannot be the cached one:
-     * different scale or dimension, or two locked maps that differ. Unlocked colours prove nothing.
+     * different scale, or two locked maps that differ. Unlocked colours prove nothing, and neither
+     * does the dimension: the client fills in whichever one the player was standing in.
      */
     private static void contest(MapId mapId, MapItemSavedData fresh) {
         if (contested.contains(mapId.id())) {
@@ -202,15 +213,9 @@ public final class MapDataCache {
     }
 
     // colours only for locked maps; nothing else about a map changes over its life
-    private record Identity(byte scale, boolean locked, String dimension, byte @Nullable [] colours) {
+    private record Identity(byte scale, boolean locked, byte @Nullable [] colours) {
         boolean contradicts(MapItemSavedData fresh) {
-            //? if >=1.21.9 {
-            String freshDimension = fresh.dimension.identifier().toString();
-            //?} else {
-            /*String freshDimension = fresh.dimension.location().toString();
-            *///?}
-
-            if (this.scale != fresh.scale || !this.dimension.equals(freshDimension)) {
+            if (this.scale != fresh.scale) {
                 return true;
             }
 
@@ -241,22 +246,40 @@ public final class MapDataCache {
 
             byte scale = data.readByte();
             boolean locked = data.readBoolean();
-            String dimension = data.readUTF();
+            data.readUTF();
 
             if (!locked) {
-                return new Identity(scale, false, dimension, null);
+                return new Identity(scale, false, null);
             }
 
             byte[] colours = new byte[COLOUR_COUNT];
             data.readFully(colours);
-            return new Identity(scale, true, dimension, colours);
+            // older versions cached maps that had arrived without colours
+            return new Identity(scale, true, MapDataAccess.hasArt(colours) ? colours : null);
         } catch (IOException | RuntimeException e) {
             return null;
         }
     }
 
+    /**
+     * Puts the cached map under a packet that only updates part of it. Without this vanilla starts
+     * from a blank map, which is then drawn and written over the good copy on disk.
+     */
+    public static void prepareForUpdate(ClientLevel level, MapId mapId, byte scale) {
+        MapItemSavedData current = MapDataAccess.loaded(level, mapId);
+
+        if (current == null || !MapDataAccess.hasArt(current.colors)) {
+            restore(level, mapId, scale);
+        }
+    }
+
     /** Loads a cached map into the client level, so vanilla lookups and later patch packets apply to it. */
     public static @Nullable MapItemSavedData restore(ClientLevel level, MapId mapId) {
+        return restore(level, mapId, null);
+    }
+
+    // with a scale given, only a server-sent map of that scale will do
+    private static @Nullable MapItemSavedData restore(ClientLevel level, MapId mapId, @Nullable Byte requiredScale) {
         if (!ShowMyMapsConfig.get().cacheMapData || ShowMyMapsConfig.get().strictPreviews) {
             return null;
         }
@@ -299,6 +322,11 @@ public final class MapDataCache {
 
             byte trust = format == FORMAT ? data.readByte() : FROM_SERVER;
             byte scale = data.readByte();
+
+            if (requiredScale != null && (trust != FROM_SERVER || scale != requiredScale)) {
+                return null;
+            }
+
             boolean locked = data.readBoolean();
             //? if >=1.21.9 {
             ResourceKey<Level> dimension = ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.parse(data.readUTF()));
@@ -309,6 +337,11 @@ public final class MapDataCache {
             *///?}
             byte[] colours = new byte[COLOUR_COUNT];
             data.readFully(colours);
+
+            if (!MapDataAccess.hasArt(colours)) {
+                missing.add(mapId);
+                return null;
+            }
 
             if (trust == FROM_SOURCE) {
                 unverified.put(mapId.id(), digest(colours));

@@ -20,7 +20,7 @@ public final class MapDataAccess {
 
         MapItemSavedData data = loaded(level, mapId);
 
-        if (data != null) {
+        if (data != null && hasArt(data.colors)) {
             return data;
         }
 
@@ -32,6 +32,18 @@ public final class MapDataAccess {
         }
 
         return data;
+    }
+
+    /** False while every pixel is transparent, which is how vanilla starts a map it was sent no colours for. */
+    public static boolean hasArt(byte[] colours) {
+        for (byte colour : colours) {
+            // the low two bits are the shade; base colour 0 is transparent in all four
+            if ((colour & 0xFC) != 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static @Nullable MapItemSavedData loaded(ClientLevel level, MapId mapId) {

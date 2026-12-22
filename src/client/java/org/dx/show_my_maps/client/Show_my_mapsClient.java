@@ -17,6 +17,8 @@ import org.dx.show_my_maps.client.tooltip.MapPreviewTooltipData;
 public class Show_my_mapsClient implements ClientModInitializer {
     private static final int FLUSH_INTERVAL_TICKS = 100;
 
+    private static int sinceFlush;
+
     @Override
     public void onInitializeClient() {
         ShowMyMapsConfig.get();
@@ -57,7 +59,9 @@ public class Show_my_mapsClient implements ClientModInitializer {
         ServerSupport.tick(minecraft);
         MapHarvest.tick(minecraft);
 
-        if (minecraft.level != null && minecraft.level.getGameTime() % FLUSH_INTERVAL_TICKS == 0) {
+        // not the world's clock: a server that freezes time would never let it reach the interval
+        if (minecraft.level != null && ++sinceFlush >= FLUSH_INTERVAL_TICKS) {
+            sinceFlush = 0;
             MapDataCache.flush(minecraft.level);
         }
     }
