@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'org.dx'
-version = '1.4.1'
+version = '1.4.2'
 
 repositories {
     // Maven Central throttles GitHub runners with 429s; Google's mirror serves the same files
